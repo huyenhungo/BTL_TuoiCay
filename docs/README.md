@@ -12,7 +12,7 @@ Không đưa `.env` hoặc `device_config.h` lên GitHub.
 
 ## Bảng xếp hạng (tuỳ chọn)
 
-1. Supabase, SQL Editor, dán và chạy file `supabase/leaderboard.sql` (ở thư mục gốc repo).
+1. Supabase, SQL Editor, dán và chạy file `docs/supabase/leaderboard.sql`.
 2. Settings, API: lấy Project URL và khoá `anon` hoặc `publishable` (khoá công khai).
 3. Dán hai giá trị đó vào `docs/config.js`, commit và push.
 

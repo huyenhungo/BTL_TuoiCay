@@ -108,3 +108,6 @@ revoke all on function lb_delete(uuid)                    from public;
 grant execute on function lb_submit(uuid, text, text[], int) to anon, authenticated;
 grant execute on function lb_top(int, uuid)                  to anon, authenticated;
 grant execute on function lb_delete(uuid)                    to anon, authenticated;
+
+-- Yêu cầu Supabase (PostgREST) nạp lại danh sách hàm để trang web gọi được ngay.
+notify pgrst, 'reload schema';
