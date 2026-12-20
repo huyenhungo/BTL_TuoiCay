@@ -37,14 +37,14 @@
   window.initProfile = function (root, api) {
     const { esc, P, merge, titleOf, toast } = api;
     const cfg = window.BTL_CONFIG || {}; const enabled = !!(/^https:\/\//.test(cfg.SUPABASE_URL || '') && cfg.SUPABASE_ANON_KEY);
-    const base = (cfg.SUPABASE_URL || '').replace(/\/+$/, '');
+    const base = (cfg.SUPABASE_URL || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, '').replace(/\/+$/, '');
     const $ = (s) => root.querySelector(s);
     let prof = loadProf(); if (!prof.pid) { prof.pid = newId(); saveProf(prof); }
     async function rpc(fn, body) {
       const h = { 'Content-Type': 'application/json', apikey: cfg.SUPABASE_ANON_KEY }; if (cfg.SUPABASE_ANON_KEY.startsWith('eyJ')) h.Authorization = 'Bearer ' + cfg.SUPABASE_ANON_KEY;
       let r; try { r = await fetch(base + '/rest/v1/rpc/' + fn, { method: 'POST', headers: h, body: JSON.stringify(body) }); } catch (e) { throw new Error('Không kết nối được tới bảng xếp hạng. Kiểm tra mạng rồi thử lại.'); }
       const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) { /* bỏ qua */ }
-      if (!r.ok) { const m = (j && j.message) || ''; const det = ` Chi tiết kỹ thuật: HTTP ${r.status}${j && j.code ? ', mã ' + j.code : ''}${m ? ', ' + m.slice(0, 160) : ''}.`; throw new Error((/qua nhanh/.test(m) ? 'Bạn gửi hơi nhanh, đợi vài giây rồi thử lại.' : /ten phai/.test(m) ? 'Biệt danh phải dài từ 2 đến 20 ký tự.' : /day/.test(m) ? 'Bảng xếp hạng đã đủ người.' : r.status === 404 ? 'Supabase không tìm thấy các hàm của bảng xếp hạng: file SQL chưa chạy thành công, hoặc Supabase chưa làm mới danh sách hàm.' : 'Bảng xếp hạng báo lỗi.') + det); }
+      if (!r.ok) { const m = (j && j.message) || ''; const det = ` Chi tiết kỹ thuật: HTTP ${r.status}${j && j.code ? ', mã ' + j.code : ''}${m ? ', ' + m.slice(0, 160) : ''}.`; throw new Error((j && j.code === 'PGRST125' ? 'Địa chỉ Supabase trong config.js chưa đúng đường dẫn.' : /qua nhanh/.test(m) ? 'Bạn gửi hơi nhanh, đợi vài giây rồi thử lại.' : /ten phai/.test(m) ? 'Biệt danh phải dài từ 2 đến 20 ký tự.' : /day/.test(m) ? 'Bảng xếp hạng đã đủ người.' : r.status === 404 ? 'Supabase không tìm thấy các hàm của bảng xếp hạng: file SQL chưa chạy thành công, hoặc Supabase chưa làm mới danh sách hàm.' : 'Bảng xếp hạng báo lỗi.') + det); }
       return j;
     }
     const ago = (iso) => { const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000); return s < 90 ? 'vừa xong' : s < 5400 ? Math.round(s / 60) + ' phút trước' : s < 129600 ? Math.round(s / 3600) + ' giờ trước' : Math.round(s / 86400) + ' ngày trước'; };
