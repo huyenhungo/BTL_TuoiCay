@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hành trình của một giọt nước · Tưới cây thông minh nhóm 3</title>
-  <meta name="description" content="Trò chơi học hệ thống tưới cây thông minh: Arduino Uno, ESP32, MQTT, server, database và trang web.">
+  <title>Học hệ thống IoT tưới cây thông minh · Nhóm 3</title>
+  <meta name="description" content="Trang học tương tác về hệ thống tưới cây thông minh: cảm biến, Arduino Uno, ESP32, MQTT, server, cơ sở dữ liệu và giao diện web.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -29,19 +29,20 @@
 </svg>
 
 <header class="top">
-  <div class="brand"><svg class="ico" aria-hidden="true"><use href="#i-sprout"/></svg><div><h1>Hành trình của một giọt nước</h1><p>Học hệ thống tưới cây nhóm 3 bằng cách chơi</p></div></div>
+  <div class="brand"><svg class="ico" aria-hidden="true"><use href="#i-sprout"/></svg><div><h1>Học hệ thống IoT tưới cây thông minh</h1><p>Nhóm 3 · Môn Internet of Things</p></div></div>
   <div class="hud" aria-live="polite"><div class="hud-top"><b id="hudLevel">Cấp 1</b><span id="hudTitle">Người mới</span><span class="xp"><span id="hudXp">0</span> XP</span></div><div class="bar"><i id="hudBar"></i></div></div>
 </header>
-<nav class="tabs" aria-label="Các màn chơi">
-  <a href="#ban-do" data-tab="ban-do"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg>Bản đồ</a>
-  <a href="#nhan-vat" data-tab="nhan-vat"><svg class="ico" aria-hidden="true"><use href="#i-chip"/></svg>Gặp nhân vật</a>
-  <a href="#cau-chuyen" data-tab="cau-chuyen"><svg class="ico" aria-hidden="true"><use href="#i-flow"/></svg>Xem câu chuyện</a>
-  <a href="#thu" data-tab="thu"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>Đọc thư</a>
+<nav class="tabs" aria-label="Các màn học">
+  <a href="#ban-do" data-tab="ban-do"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg>Bản đồ học</a>
+  <a href="#nhan-vat" data-tab="nhan-vat"><svg class="ico" aria-hidden="true"><use href="#i-chip"/></svg>Các thành phần</a>
+  <a href="#cau-chuyen" data-tab="cau-chuyen"><svg class="ico" aria-hidden="true"><use href="#i-flow"/></svg>Luồng hoạt động</a>
+  <a href="#thu" data-tab="thu"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>Bản tin</a>
   <a href="#phong-thu" data-tab="phong-thu"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>Phòng thử nghiệm</a>
   <a href="#code" data-tab="code"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg>Giải mã code</a>
   <a href="#tu-go" data-tab="tu-go"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg>Tự gõ code</a>
+  <a href="#kien-thuc" data-tab="kien-thuc"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg>Kiến thức nền</a>
+  <a href="#xuong" data-tab="xuong"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg>Xưởng lắp ráp</a>
   <a href="#ho-so" data-tab="ho-so"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg>Xếp hạng</a>
-  <a href="#tu-dien" data-tab="tu-dien"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg>Từ điển</a>
 </nav>
 <main>
   <section id="ban-do" class="page" hidden></section>
@@ -52,16 +53,20 @@
   <section id="code" class="page" hidden></section>
   <section id="tu-go" class="page" hidden></section>
   <section id="ho-so" class="page" hidden></section>
-  <section id="tu-dien" class="page" hidden></section>
+  <section id="kien-thuc" class="page" hidden></section>
+  <section id="xuong" class="page" hidden></section>
 </main>
 <aside id="termSheet" class="termsheet" hidden role="dialog" aria-label="Giải thích thuật ngữ"></aside>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <footer class="foot">
-  <p>Dự án bài tập lớn môn Internet of Things, nhóm 3. Cách trình bày lấy cảm hứng từ trang mô tả bài tập lớn của giảng viên và các trang học tương tác kiểu "explorable explanations". Mọi nội dung, code và dữ liệu là của hệ thống tưới cây của nhóm.</p>
+  <p>Dự án bài tập lớn môn Internet of Things, nhóm 3. Nội dung, mã nguồn và dữ liệu trong trang này là của hệ thống tưới cây thông minh của nhóm.</p>
 </footer>
 <script src="config.js"></script>
 <script src="data.js"></script>
 <script src="content.js"></script>
+<script src="deep.js"></script>
+<script src="knowledge.js"></script>
+<script src="workshop.js"></script>
 <script src="sim.js"></script>
 <script src="typing.js"></script>
 <script src="progress.js"></script>

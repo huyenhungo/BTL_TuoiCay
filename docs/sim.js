@@ -11,7 +11,7 @@
     [0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [4, 6]];
   const POS = [[16, 20], [246, 20], [476, 20], [706, 20], [936, 20], [936, 156], [706, 156]];
   const NW = 150, NH = 64;
-  const NAMES = ['Cảm biến, bơm', 'Arduino Uno', 'ESP32', 'EMQX', 'Server', 'Supabase', 'Trang web'];
+  const NAMES = ['Cảm biến và bơm', 'Arduino Uno', 'ESP32', 'EMQX', 'Server', 'Supabase', 'Giao diện web'];
   const COLORS = ['#0284c7', '#0d9488', '#2563eb', '#ea580c', '#7c3aed', '#16a34a', '#db2777'];
 
   function initSim(root) {
@@ -41,7 +41,7 @@
             <button data-sc="wifiGood" class="ghost" type="button">Đổi sang Wi-Fi đúng</button>
             <button data-sc="wifiBad" class="ghost" type="button">Đổi sang Wi-Fi sai</button></div>
           <div id="sScen" class="msgline">Chọn một tình huống để xem hệ thống phản ứng.</div></div>
-        <div class="card"><h3>Trang web (bản thu nhỏ)</h3>
+        <div class="card"><h3>Giao diện web (bản thu nhỏ)</h3>
           <div class="row"><label for="sRole" style="font-weight:600">Đăng nhập là</label><select id="sRole"><option value="admin">admin</option><option value="user">user (chỉ xem)</option></select></div>
           <div id="sBadges" class="badges"></div>
           <div class="minidash"><div class="stat"><small>Độ ẩm đất</small><b id="dSoil">-</b></div><div class="stat"><small>Nhiệt độ</small><b id="dTemp">-</b></div><div class="stat"><small>Bơm</small><b id="dPump">-</b></div></div>
@@ -139,7 +139,7 @@
       // Wi-Fi mất
       if (!e.wifi && !e.joining) {
         if (e.lostAt === null) { S.flags.lostWifi = true; e.lostAt = T; unoCmd(0, 0); espConnectionLost(); log('er', 'ESP32: mất Wi-Fi, tắt bơm, tự nối lại'); }
-        if (!e.ap && T - e.lostAt >= C.AP_AFTER) { e.ap = true; S.flags.apSeen = true; e.apUntil = T + C.AP_FOR; log('ok', 'ESP32: mở Wi-Fi "TuoiCay-ESP32" để cấu hình tại chỗ (5 phút)'); }
+        if (!e.ap && T - e.lostAt >= C.AP_AFTER) { e.ap = true; S.flags.apSeen = true; e.apUntil = T + C.AP_FOR; log('ok', 'ESP32: mở Wi-Fi tên TuoiCay-ESP32 để cấu hình tại chỗ (5 phút)'); }
         if (e.ap && T >= e.apUntil) { e.ap = false; e.lostAt = T; log('', 'ESP32: hết 5 phút, thử lại mạng cũ'); }
         return;
       }
@@ -403,10 +403,10 @@
       srvSend('btl/tuoicay03/wifi/set', { cmdId, ssid, pass: '********' });
     }
     const SCEN = {
-      wifiOff: ['Mất Wi-Fi: ESP32 tắt bơm ngay. Sau khoảng 22 giây bưu điện báo thiết bị offline. Sau 60 giây ESP32 tự phát Wi-Fi riêng "TuoiCay-ESP32".', () => { S.esp.wifi = false; }],
+      wifiOff: ['Mất Wi-Fi: ESP32 tắt bơm ngay. Sau khoảng 22 giây EMQX báo thiết bị offline. Sau 60 giây ESP32 tự phát Wi-Fi riêng tên TuoiCay-ESP32.', () => { S.esp.wifi = false; }],
       wifiOn: ['Wi-Fi trở lại: ESP32 tự nối lại trong vài giây, web tự về trạng thái online.', () => { S.esp.wifi = true; }],
-      noAck: ['', () => { S.esp.noAck = !S.esp.noAck; $('#bNoAck').textContent = 'ESP32 không trả lời lệnh: ' + (S.esp.noAck ? 'bật' : 'tắt'); $('#sScen').textContent = S.esp.noAck ? 'Đã bật: bây giờ hãy bấm "Chạy bơm". Sau 5 giây web sẽ báo lỗi vì không ai trả lời.' : 'Đã tắt: ESP32 trả lời lệnh bình thường.'; }],
-      brokerOff: ['EMQX (bưu điện) đóng cửa 20 giây: ESP32 và server đều mất kết nối, rồi tự nối lại khi bưu điện mở cửa.', () => { S.flags.brokerDown = true; S.broker.up = false; sched(20, () => { S.broker.up = true; log('ok', 'EMQX hoạt động lại'); }); }],
+      noAck: ['', () => { S.esp.noAck = !S.esp.noAck; $('#bNoAck').textContent = 'ESP32 không trả lời lệnh: ' + (S.esp.noAck ? 'bật' : 'tắt'); $('#sScen').textContent = S.esp.noAck ? 'Đã bật: bây giờ hãy bấm nút Chạy bơm. Sau 5 giây web sẽ báo lỗi vì không ai trả lời.' : 'Đã tắt: ESP32 trả lời lệnh bình thường.'; }],
+      brokerOff: ['EMQX ngừng hoạt động 20 giây: ESP32 và server đều mất kết nối, rồi tự nối lại khi EMQX hoạt động trở lại.', () => { S.flags.brokerDown = true; S.broker.up = false; sched(20, () => { S.broker.up = true; log('ok', 'EMQX hoạt động lại'); }); }],
       wifiGood: ['Đổi Wi-Fi đúng: ESP32 vào mạng mới sau vài giây rồi báo thành công.', () => wifiChange(true)],
       wifiBad: ['Đổi Wi-Fi sai: ESP32 thử 20 giây, thất bại, tự quay về mạng cũ và báo thất bại.', () => wifiChange(false)],
     };
@@ -419,7 +419,7 @@
     buildFlow(); reset();
     $('#sSoil').addEventListener('input', (ev) => { S.phys.soil = +ev.target.value; $('#oSoil').textContent = ev.target.value + '%'; });
     $('#sTemp').addEventListener('input', (ev) => { S.phys.temp = +ev.target.value; $('#oTemp').textContent = (+ev.target.value).toFixed(1) + ' °C'; });
-    $('#sUnplug').addEventListener('change', (ev) => { S.phys.sensorOk = !ev.target.checked; if (ev.target.checked) $('#sScen').textContent = 'Cảm biến lỗi: ESP32 gửi độ ẩm là null (không đo được) và tắt bơm. Hệ thống không bịa ra số giả.'; });
+    $('#sUnplug').addEventListener('change', (ev) => { S.phys.sensorOk = !ev.target.checked; if (ev.target.checked) $('#sScen').textContent = 'Cảm biến lỗi: ESP32 gửi độ ẩm là null (không đo được) và tắt bơm. Hệ thống không tạo ra số liệu giả.'; });
     $('#sRole').addEventListener('change', (ev) => { S.role = ev.target.value; setMsg(S.role === 'user' ? 'Đang xem với vai trò user: các nút thay đổi bị khoá, user chỉ được xem.' : 'Đang xem với vai trò admin.', ''); });
     $('#sPower').addEventListener('input', (ev) => { $('#oPower').textContent = ev.target.value + '%'; });
     ['Low', 'High', 'AP'].forEach((k) => $('#s' + k).addEventListener('input', (ev) => {

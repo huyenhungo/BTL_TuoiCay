@@ -5,26 +5,26 @@
     { id: 'led', title: 'Chọn màu đèn', where: 'server/irrigation.js, trong hàm decide()', params: ['soil', 'low', 'high'], head: 'function ledFor(soil, low, high) {', fallback: 'return 0', hw: 'led',
       goal: 'Server nhìn độ ẩm đất rồi chọn đèn: 1 là đỏ (đất khô), 2 là xanh (đủ nước), 3 là vàng (quá ẩm). Bạn sẽ viết đúng hàm đó. Sau mỗi dòng, hãy kéo thanh độ ẩm bên phải để xem đèn.',
       lines: [
-        { task: 'Nếu độ ẩm nhỏ hơn ngưỡng thấp thì trả về 1 (đèn đỏ).', ok: ['if (soil < low) return 1'], hint: 'Dạng "if (điều kiện) return số". Nhỏ hơn viết là dấu <.', why: 'Đất khô hơn ngưỡng thấp thì cần tưới, nên báo đèn đỏ. Hãy kéo độ ẩm xuống dưới ngưỡng thấp: đèn đỏ đã sáng. Còn lúc khác đèn vẫn tắt vì hàm chưa biết làm gì.' },
+        { task: 'Nếu độ ẩm nhỏ hơn ngưỡng thấp thì trả về 1 (đèn đỏ).', ok: ['if (soil < low) return 1'], hint: 'Dạng `if (điều kiện) return số`. Nhỏ hơn viết là dấu <.', why: 'Đất khô hơn ngưỡng thấp thì cần tưới, nên báo đèn đỏ. Hãy kéo độ ẩm xuống dưới ngưỡng thấp: đèn đỏ đã sáng. Còn lúc khác đèn vẫn tắt vì hàm chưa biết làm gì.' },
         { task: 'Nếu độ ẩm lớn hơn ngưỡng cao thì trả về 3 (đèn vàng).', ok: ['if (soil > high) return 3'], hint: 'Giống dòng trước, nhưng dùng dấu > và so với high.', why: 'Quá ẩm thì không cần bơm nữa, báo đèn vàng.' },
-        { task: 'Còn lại (ở giữa hai ngưỡng) thì trả về 2 (đèn xanh).', ok: ['return 2'], hint: 'Chỉ cần "return 2".', why: 'Máy tính đi từ trên xuống. Nếu không dính hai dòng trên thì chắc chắn nằm giữa hai ngưỡng: đủ nước, đèn xanh.' },
+        { task: 'Còn lại (ở giữa hai ngưỡng) thì trả về 2 (đèn xanh).', ok: ['return 2'], hint: 'Chỉ cần `return 2`.', why: 'Máy tính đi từ trên xuống. Nếu không dính hai dòng trên thì chắc chắn nằm giữa hai ngưỡng: đủ nước, đèn xanh.' },
       ] },
     { id: 'pump', title: 'Quyết định công suất bơm', where: 'server/irrigation.js, trong hàm decide()', params: ['mode', 'led', 'autoPower', 'manualPower'], head: 'function pumpPower(mode, led, autoPower, manualPower) {', fallback: 'return null', hw: 'pump',
       goal: 'Chế độ Thủ công thì bơm theo công suất admin chọn. Chế độ Tự động thì chỉ bơm khi đèn đỏ (đất khô). Đèn ở đây do hàm bạn vừa viết ở bài 1 tính ra.',
       lines: [
-        { task: 'Nếu chế độ là "MANUAL" thì trả về công suất admin chọn (manualPower).', ok: ["if (mode === 'MANUAL') return manualPower"], hint: "Dạng: if (mode === 'MANUAL') return ... . Ba dấu = nghĩa là \"bằng đúng\".", why: 'Ở chế độ Thủ công, admin quyết định hết. Hãy chọn Thủ công và kéo thanh công suất: bơm đã chạy.' },
+        { task: 'Nếu chế độ là `MANUAL` thì trả về công suất admin chọn (manualPower).', ok: ["if (mode === 'MANUAL') return manualPower"], hint: "Dạng: if (mode === 'MANUAL') return ... . Ba dấu bằng liền nhau nghĩa là so sánh bằng đúng, cả giá trị lẫn kiểu.", why: 'Ở chế độ Thủ công, admin quyết định hết. Hãy chọn Thủ công và kéo thanh công suất: bơm đã chạy.' },
         { task: 'Nếu đèn là 1 (đỏ, đất khô) thì trả về công suất tự động (autoPower).', ok: ['if (led === 1) return autoPower'], hint: 'So led với số 1 bằng ===.', why: 'Đến dòng này thì chắc chắn đang ở chế độ Tự động. Đất khô (đèn đỏ) thì bơm. Hãy chuyển sang Tự động rồi kéo độ ẩm xuống thấp.' },
-        { task: 'Còn lại thì trả về 0 (không bơm).', ok: ['return 0'], hint: 'Chỉ cần "return 0".', why: 'Tự động mà đất đủ nước hoặc quá ẩm thì không bơm. Dòng này là chốt chặn: luôn có câu trả lời, không để hàm "không biết làm gì".' },
+        { task: 'Còn lại thì trả về 0 (không bơm).', ok: ['return 0'], hint: 'Chỉ cần `return 0`.', why: 'Tự động mà đất đủ nước hoặc quá ẩm thì không bơm. Dòng này là chốt chặn: luôn có câu trả lời, để hàm luôn trả về một giá trị.' },
       ] },
     { id: 'timeout', title: 'Báo lỗi sau 5 giây', where: 'server/device.js, hàm tick()', params: ['elapsedMs', 'replied'], head: 'function commandStatus(elapsedMs, replied) {', fallback: "return 'pending'", hw: 'timeout',
-      goal: 'Server gửi lệnh bơm rồi chờ ESP32 báo lại. Có báo thì lệnh là "confirmed". Chờ quá 5 giây (5000 mili giây) mà im lặng thì là "timeout", để web báo lỗi. Chưa có gì thì vẫn "pending" (đang chờ).',
+      goal: 'Server gửi lệnh bơm rồi chờ ESP32 báo lại. Có báo thì lệnh là `confirmed`. Chờ quá 5 giây (5000 mili giây) mà im lặng thì là `timeout`, để web báo lỗi. Chưa có gì thì vẫn `pending` (đang chờ).',
       lines: [
-        { task: 'Nếu ESP32 đã trả lời (replied) thì trả về chữ "confirmed".', ok: ["if (replied) return 'confirmed'"], hint: "Chữ phải đặt trong dấu nháy: 'confirmed'.", why: 'Có báo cáo rồi thì thành công, không cần chờ nữa.' },
-        { task: 'Nếu thời gian đã chờ từ 5000 mili giây trở lên thì trả về chữ "timeout".', ok: ["if (elapsedMs >= 5000) return 'timeout'"], hint: 'Từ 5000 trở lên viết là >= 5000.', why: 'Chờ quá lâu mà không ai trả lời thì đánh dấu quá hạn. Hãy bấm "Server gửi lệnh", để ESP32 im lặng và xem thanh chờ đầy.' },
-        { task: 'Còn lại thì trả về chữ "pending".', ok: ["return 'pending'"], hint: "return 'pending'", why: 'Chưa trả lời mà chưa hết 5 giây: vẫn đang chờ.' },
+        { task: 'Nếu ESP32 đã trả lời (replied) thì trả về chữ `confirmed`.', ok: ["if (replied) return 'confirmed'"], hint: "Chữ phải đặt trong dấu nháy: 'confirmed'.", why: 'Có báo cáo rồi thì thành công, không cần chờ nữa.' },
+        { task: 'Nếu thời gian đã chờ từ 5000 mili giây trở lên thì trả về chữ `timeout`.', ok: ["if (elapsedMs >= 5000) return 'timeout'"], hint: 'Từ 5000 trở lên viết là >= 5000.', why: 'Chờ quá lâu mà không ai trả lời thì đánh dấu quá hạn. Hãy bấm `Server gửi lệnh`, để ESP32 im lặng và xem thanh chờ đầy.' },
+        { task: 'Còn lại thì trả về chữ `pending`.', ok: ["return 'pending'"], hint: "return 'pending'", why: 'Chưa trả lời mà chưa hết 5 giây: vẫn đang chờ.' },
       ] },
     { id: 'checksum', title: 'Mã kiểm tra checksum', where: 'firmware Uno và ESP32, hàm checksum()', params: ['bytes'], head: 'function checksum(bytes) {', fallback: 'return 0', hw: 'checksum',
-      goal: 'Mỗi gói dữ liệu giữa ESP32 và Uno có thêm một byte kiểm tra. Bạn sẽ viết cách tính nó. Ở Arduino cách tính y hệt, chỉ khác cú pháp C++. Sau khi xong, thử bấm "Gây nhiễu" để xem gói hỏng bị phát hiện.',
+      goal: 'Mỗi gói dữ liệu giữa ESP32 và Uno có thêm một byte kiểm tra. Bạn sẽ viết cách tính nó. Ở Arduino cách tính y hệt, chỉ khác cú pháp C++. Sau khi xong, thử bấm nút Gây nhiễu 1 byte để xem gói không hợp lệ bị phát hiện.',
       lines: [
         { task: 'Tạo biến result bắt đầu từ 0.', ok: ['let result = 0'], hint: 'let result = 0', why: 'Điểm xuất phát của phép trộn. Chưa trộn byte nào nên là 0.' },
         { task: 'Với từng byte b trong bytes, trộn b vào result bằng phép XOR (dấu ^=).', ok: ['for (const b of bytes) result ^= b', 'for (const b of bytes) result = result ^ b'], hint: 'for (const b of bytes) result ^= b', why: 'XOR: hai bit giống nhau cho 0, khác nhau cho 1. Đổi bất kỳ bit nào trong bất kỳ byte nào thì kết quả đổi, nên nhiễu bị lộ.' },
@@ -53,7 +53,7 @@
     }
     function layout() {
       root.innerHTML = `<div class="card"><h2>Tự gõ code từng dòng</h2><p class="lead">Mỗi bài là một hàm thật của hệ thống. Bạn gõ từng dòng, <b>mỗi dòng đúng là chạy thật ngay</b> và phần cứng ảo bên cạnh thông minh thêm một chút. Không cần thuộc lòng: dòng mẫu mờ luôn có sẵn để chép, và mỗi dòng đều có giải thích vì sao.</p>
-        <p class="hint">Bài tập dùng JavaScript, vì server của nhóm viết bằng JavaScript và trình duyệt chạy được nó thật. Code Arduino (C++) không chạy được trong trình duyệt, nên phần đó bạn đọc ở màn "Giải mã code".</p><div id="labTabs" class="chips"></div></div>
+        <p class="hint">Bài tập dùng JavaScript, vì server của nhóm viết bằng JavaScript và trình duyệt chạy được nó thật. Code Arduino (C++) không chạy được trong trình duyệt, nên phần đó bạn đọc ở màn Giải mã code.</p><div id="labTabs" class="chips"></div></div>
         <div class="tgrid"><div class="card" id="editor"></div><div class="card" id="hwbox"></div></div>`;
       $('#labTabs').innerHTML = LABS.map((l) => `<button class="chip${l === cur ? ' on' : ''}" data-l="${l.id}" type="button">${esc(l.title)}<small>${doneCount(l)}/${l.lines.length}</small></button>`).join('');
       $$('#labTabs .chip').forEach((b) => b.addEventListener('click', () => { cur = LABS.find((l) => l.id === b.dataset.l); tries = []; help = []; draw(); }));
@@ -84,11 +84,11 @@
           if (l.ok.some((o) => norm(o) === norm(v))) {
             const t = tries[n] || 0; const helped = help[n];
             award(`typed:${lab.id}:${n}`, helped ? 2 : t === 0 ? 5 : 3, 'Gõ đúng một dòng'); draw(); const e2 = $('#typed'); if (e2) e2.focus();
-          } else { tries[n] = (tries[n] || 0) + 1; $('#fb').className = 'fb bad'; $('#fb').textContent = tries[n] === 1 ? 'Chưa khớp. Kiểm tra lại dấu ngoặc, dấu so sánh và khoảng trắng không quan trọng. Bấm "Gợi ý" nếu cần.' : 'Vẫn chưa khớp. Bạn có thể bấm "Xem đáp án" để chép lại dòng đúng.'; if (tries[n] >= 2) $('#ans').hidden = false; }
+          } else { tries[n] = (tries[n] || 0) + 1; $('#fb').className = 'fb bad'; $('#fb').textContent = tries[n] === 1 ? 'Chưa khớp. Kiểm tra lại dấu ngoặc, dấu so sánh và khoảng trắng không quan trọng. Bấm nút Gợi ý nếu cần.' : 'Vẫn chưa khớp. Bạn có thể bấm nút Xem đáp án để chép lại dòng đúng.'; if (tries[n] >= 2) $('#ans').hidden = false; }
         };
         $('#chk').addEventListener('click', submit); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
         $('#hintB').addEventListener('click', () => { help[n] = true; $('#fb').className = 'fb'; $('#fb').textContent = 'Gợi ý: ' + l.hint; });
-        $('#ans').addEventListener('click', () => { help[n] = true; inp.value = l.ok[0]; $('#fb').className = 'fb'; $('#fb').textContent = 'Đây là dòng đúng. Bấm "Kiểm tra" để chạy nó.'; });
+        $('#ans').addEventListener('click', () => { help[n] = true; inp.value = l.ok[0]; $('#fb').className = 'fb'; $('#fb').textContent = 'Đây là dòng đúng. Bấm nút Kiểm tra để chạy dòng này.'; });
         if (tries.length === 0 && n === 0) { /* không tự focus để khỏi cuộn trang */ }
       }
       drawHw(lab, n);
@@ -117,7 +117,7 @@
       } else if (lab.hw === 'timeout') {
         box.innerHTML = `<h3>Lệnh bơm ảo</h3>${note}<div class="btns"><button id="tSend" type="button">Server gửi lệnh</button><button id="tRep" type="button" class="alt">ESP32 trả lời</button><button id="tReset" type="button" class="ghostb">Làm lại</button></div><div class="tbar"><i id="tFill"></i><span id="tTxt">0,0 / 5,0 giây</span></div><div id="tBadge" class="status">Chưa gửi lệnh</div><div id="hOut"></div>`;
         let t0 = null, replied = false, frozen = null;
-        const upd = () => { if (t0 === null) { $('#hOut').innerHTML = out('Bấm "Server gửi lệnh" để bắt đầu đếm.'); return; } const el = frozen !== null ? frozen : performance.now() - t0; const r = fn(el, replied);
+        const upd = () => { if (t0 === null) { $('#hOut').innerHTML = out('Bấm nút Server gửi lệnh để bắt đầu đếm.'); return; } const el = frozen !== null ? frozen : performance.now() - t0; const r = fn(el, replied);
           $('#tFill').style.width = Math.min(100, el / 50) + '%'; $('#tTxt').textContent = (el / 1000).toFixed(1).replace('.', ',') + ' / 5,0 giây';
           const b = $('#tBadge'); b.textContent = fmt(r).replace(/"/g, ''); b.className = 'status ' + (r === 'confirmed' ? 'ok' : r === 'timeout' ? 'bad' : 'wait');
           if (r === 'confirmed' || r === 'timeout') frozen = el;
@@ -132,8 +132,8 @@
         const upd = () => { const cs = fn(data) & 255; const sent = [...data, cs]; const got = sent.map((v, i) => (noisy && noisy.i === i ? v ^ noisy.mask : v)); const calc = fn(got.slice(0, 3)) & 255; const ok = calc === got[3];
           const cell = (v, i, bad) => `<div class="byte${bad ? ' badb' : ''}"><b>${hex(v)}</b><span>${i < 3 ? ['tem', 'công suất', 'đèn'][i] : 'checksum'}</span></div>`;
           $('#cSend').innerHTML = sent.map((v, i) => cell(v, i, false)).join(''); $('#cRecv').innerHTML = got.map((v, i) => cell(v, i, noisy && noisy.i === i)).join('');
-          const r = $('#cRes'); r.className = 'status ' + (noisy ? (ok ? 'bad' : 'ok') : 'ok'); r.textContent = !noisy ? 'Không có nhiễu: Uno nhận lệnh' : ok ? 'Nhiễu LỌT QUA: Uno nhận lệnh sai!' : 'Uno phát hiện sai, bỏ lệnh';
-          $('#hOut').innerHTML = out(`Uno tự tính lại: <b>${hex(calc)}</b>, byte checksum nhận được: <b>${hex(got[3])}</b> → ${ok ? 'khớp' : 'KHÁC nhau'}${n < lab.lines.length ? '. Hàm của bạn chưa đủ nên chưa phân biệt được gói hỏng.' : ''}`); };
+          const r = $('#cRes'); r.className = 'status ' + (noisy ? (ok ? 'bad' : 'ok') : 'ok'); r.textContent = !noisy ? 'Không có nhiễu: Uno nhận lệnh' : ok ? 'Dữ liệu sai vẫn được chấp nhận: Uno nhận lệnh sai' : 'Uno phát hiện sai và bỏ lệnh';
+          $('#hOut').innerHTML = out(`Uno tự tính lại: <b>${hex(calc)}</b>, byte checksum nhận được: <b>${hex(got[3])}</b> → ${ok ? 'khớp' : 'khác nhau'}${n < lab.lines.length ? '. Hàm của bạn chưa đủ nên chưa phát hiện được gói bị sai.' : ''}`); };
         $('#cNew').addEventListener('click', () => { data = [0xC1, Math.floor(Math.random() * 256), Math.floor(Math.random() * 4)]; noisy = null; upd(); });
         $('#cNoise').addEventListener('click', () => { noisy = { i: Math.floor(Math.random() * 3), mask: 1 << Math.floor(Math.random() * 8) }; upd(); }); upd();
       } else if (lab.hw === 'raw') {

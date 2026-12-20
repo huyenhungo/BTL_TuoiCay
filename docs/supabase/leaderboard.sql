@@ -30,6 +30,9 @@ insert into lb_rules(prefix, max_xp) values
   ('term:', 2), ('met:', 5), ('cast:q:', 10), ('mail:', 10),
   ('story:', 10), ('order:', 20), ('codeq:', 10),
   ('typed:', 5), ('typedlab:', 25),
+  ('deep:', 15), ('lab:', 15), ('ask:', 5),
+  ('build:m:', 3), ('build:l:', 4), ('build:s', 20), ('build:cap:', 5),
+  ('predict:', 10), ('gen:', 25), ('gen:open', 20),
   ('m-pump', 30), ('m-timeout', 30), ('m-maxrun', 30), ('m-auto', 30),
   ('m-null', 20), ('m-user', 20), ('m-ap', 30), ('m-recover', 20),
   ('m-wbad', 30), ('m-wgood', 20), ('m-broker', 20)

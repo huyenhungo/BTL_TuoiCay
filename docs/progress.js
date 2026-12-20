@@ -2,6 +2,7 @@
 (function () {
   // Bảng điểm tối đa theo tiền tố (khớp với supabase/leaderboard.sql)
   const RULES = [['term:', 2], ['met:', 5], ['cast:q:', 10], ['mail:', 10], ['story:', 10], ['order:', 20], ['codeq:', 10], ['typed:', 5], ['typedlab:', 25],
+    ['deep:', 15], ['lab:', 15], ['ask:', 5], ['build:m:', 3], ['build:l:', 4], ['build:s', 20], ['build:cap:', 5], ['predict:', 10], ['gen:', 25], ['gen:open', 20],
     ['m-pump', 30], ['m-timeout', 30], ['m-maxrun', 30], ['m-auto', 30], ['m-null', 20], ['m-user', 20], ['m-ap', 30], ['m-recover', 20], ['m-wbad', 30], ['m-wgood', 20], ['m-broker', 20]];
   const maxXp = (id) => { let best = null; for (const [p, x] of RULES) if (id.startsWith(p) && (!best || p.length > best[0].length)) best = [p, x]; return best ? best[1] : 0; };
   const capOf = (ids) => ids.reduce((s, id) => s + maxXp(id), 0);
@@ -53,19 +54,19 @@
       <div class="card"><h2>Hồ sơ của bạn</h2><p class="lead">Điểm của bạn đang lưu trong trình duyệt này. Muốn mang sang máy khác, hãy xuất ra một <b>mã tiến trình</b>. Muốn so điểm với bạn học, hãy bật <b>bảng xếp hạng</b> ở dưới.</p>
         <div class="row"><b id="pSum"></b></div></div>
       <div class="tgrid"><div class="card"><h3>Mã tiến trình</h3>
-        <p class="hint">Bấm "Tạo mã", copy đoạn chữ, rồi dán vào ô "Nhập mã" ở máy hoặc trình duyệt khác. Dán xong là điểm được <b>gộp</b> vào, không làm mất điểm đang có.</p>
-        <div class="btns"><button type="button" id="pMake">Tạo mã của tôi</button><button type="button" id="pCopy" class="alt" hidden>Copy mã</button></div>
+        <p class="hint">Bấm nút Tạo mã của tôi, sao chép đoạn chữ, rồi dán vào ô Nhập mã ở máy hoặc trình duyệt khác. Dán xong là điểm được <b>gộp</b> vào, không làm mất điểm đang có.</p>
+        <div class="btns"><button type="button" id="pMake">Tạo mã của tôi</button><button type="button" id="pCopy" class="alt" hidden>Sao chép mã</button></div>
         <textarea id="pOut" class="codearea" readonly rows="4" placeholder="Mã sẽ hiện ở đây" aria-label="Mã tiến trình của bạn"></textarea>
         <h3 style="margin-top:16px">Nhập mã</h3><textarea id="pIn" class="codearea" rows="4" placeholder="Dán mã BTL1... vào đây" aria-label="Dán mã tiến trình"></textarea>
         <div class="btns"><button type="button" id="pImp">Nhập mã</button></div><div id="pMsg" class="fbline" aria-live="polite"></div>
         <details class="mech"><summary>Mã này hoạt động thế nào?</summary><div class="mechbody">
-          <p>Trang không có máy chủ để ghi nhớ bạn, nên "ghi nhớ" nghĩa là <b>chép tình trạng của bạn ra một đoạn chữ</b>.</p>
+          <p>Trang không có máy chủ để ghi nhớ bạn, nên việc lưu tiến trình nghĩa là <b>chép tình trạng của bạn ra một đoạn chữ</b>.</p>
           <ol><li><b>Gom lại:</b> trang lấy danh sách mã các mục bạn đã làm (ví dụ <code>term:mqtt</code>, <code>m-pump</code>) cùng số XP.</li>
           <li><b>Nén:</b> danh sách khá dài nên được nén lại cho ngắn bằng thuật toán deflate, giống như file zip.</li>
-          <li><b>Đổi thành chữ:</b> dữ liệu nén là các byte lộn xộn. Nó được đổi sang <b>base64</b> để chỉ còn chữ và số, copy dán qua tin nhắn được.</li>
+          <li><b>Đổi thành chữ:</b> dữ liệu sau khi nén là các byte không đọc được. Nó được đổi sang <b>base64</b> để chỉ còn chữ và số, copy dán qua tin nhắn được.</li>
           <li><b>Gắn mã kiểm tra:</b> 6 ký tự cuối là checksum, cùng ý tưởng với checksum I²C của hệ thống tưới. Thiếu hoặc sai một ký tự là trang biết ngay.</li></ol>
           <p>Nhập mã là chạy ngược lại: kiểm tra checksum, giải mã, giải nén, rồi gộp vào điểm hiện có. Trang chỉ nhận những mã mục nó biết và tính lại điểm tối đa cho từng mục.</p>
-          <p class="hint">Lưu ý: mã không phải chìa khoá bảo mật. Ai cũng tự tạo được một mã, nên đừng dùng nó để "chứng minh" điểm. Nó chỉ để chuyển tiến trình giữa các máy.</p></div></details></div>
+          <p class="hint">Lưu ý: mã không phải chìa khoá bảo mật. Ai cũng tự tạo được một mã, nên đừng dùng nó để chứng minh điểm số. Nó chỉ để chuyển tiến trình giữa các máy.</p></div></details></div>
         <div class="card" id="lbCard"></div></div>`;
 
     const refreshSum = () => { const p = P(); $('#pSum').textContent = `${p.xp} XP · ${Object.keys(p.done).length} mục đã làm · ${titleOf(p.xp)}`; };
