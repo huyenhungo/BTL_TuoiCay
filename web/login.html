@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập | Tưới cây thông minh</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9" stroke="#15803d" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M12 13C12 8 8.5 5.5 4 5.5c0 4.5 3 7.5 8 7.5z" fill="#22c55e"/><path d="M12 11c0-4 3-6.5 8-6.5 0 4.5-3 6.5-8 6.5z" fill="#16a34a"/></symbol>
+</svg>
+  <main class="login">
+    <section class="card">
+      <div class="login-head">
+        <svg class="ico big" aria-hidden="true"><use href="#i-sprout"/></svg>
+        <h1>Tưới cây thông minh</h1>
+        <p class="sub">Nhóm 3 · Đăng nhập để xem hệ thống</p>
+      </div>
+      <form id="loginForm">
+        <label class="field">Tên đăng nhập<input name="username" autocomplete="username" required autofocus></label>
+        <label class="field">Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>
+        <button id="submit">Đăng nhập</button>
+        <p id="message" class="sub message" role="alert" data-level="bad"></p>
+      </form>
+    </section>
+  </main>
+  <script src="/login.js"></script>
+</body>
+</html>

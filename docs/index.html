@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tưới cây thông minh · Nhóm 3 · Phân tích và mô phỏng</title>
+  <meta name="description" content="Mô hình hoá luồng dữ liệu hệ thống tưới cây thông minh: Arduino Uno, ESP32, MQTT, server Node.js, Supabase và trang web.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9" stroke="#15803d" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M12 13C12 8 8.5 5.5 4 5.5c0 4.5 3 7.5 8 7.5z" fill="#22c55e"/><path d="M12 11c0-4 3-6.5 8-6.5 0 4.5-3 6.5-8 6.5z" fill="#16a34a"/></symbol>
+  <symbol id="i-drops" viewBox="0 0 24 24"><path d="M9.5 3s6 6 6 10.2a6 6 0 0 1-12 0C3.5 9 9.5 3 9.5 3z" fill="#38bdf8"/><path d="M18 9.5s3 3 3 5.2a3 3 0 0 1-6 0c0-2.2 3-5.2 3-5.2z" fill="#0284c7"/></symbol>
+  <symbol id="i-uno" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.6"/><rect x="8" y="9" width="8" height="6" rx="1" fill="#0d9488"/><path d="M5 5V3M8 5V3M16 19v2M19 19v2" stroke="#0d9488" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><g stroke="#2563eb" stroke-width="1.6" stroke-linecap="round"><path d="M9 2.5v3M15 2.5v3M9 18.5v3M15 18.5v3M2.5 9h3M2.5 15h3M18.5 9h3M18.5 15h3"/></g><rect x="5.5" y="5.5" width="13" height="13" rx="2.5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" rx="1" fill="#2563eb"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10.5 3.8 3.8 0 0 1 17.5 18z" fill="#ffedd5" stroke="#ea580c" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 14h6M12 11v6" stroke="#ea580c" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6.5" rx="2" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/><rect x="3" y="13.5" width="18" height="6.5" rx="2" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/><circle cx="7" cy="7.25" r="1.1" fill="#7c3aed"/><circle cx="7" cy="16.75" r="1.1" fill="#7c3aed"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.6"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><path d="M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.5" fill="#fce7f3" stroke="#db2777" stroke-width="1.6"/><path d="M2.5 9h19" stroke="#db2777" stroke-width="1.6"/><circle cx="5.5" cy="6.5" r=".9" fill="#db2777"/><circle cx="8.5" cy="6.5" r=".9" fill="#db2777"/><path d="M6 15l3-3 3 2 5-4" fill="none" stroke="#db2777" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pump" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><g fill="#16a34a"><path d="M12 12V5.5a6.5 6.5 0 0 1 5.6 3.2z"/><path d="M12 12V5.5a6.5 6.5 0 0 1 5.6 3.2z" transform="rotate(120 12 12)"/><path d="M12 12V5.5a6.5 6.5 0 0 1 5.6 3.2z" transform="rotate(240 12 12)"/></g><circle cx="12" cy="12" r="1.7" fill="#fff"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4" stroke="#a16207" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="#fde047" stroke="#eab308" stroke-width="1.4"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="3.5" width="7" height="5" rx="1.5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><rect x="14" y="15.5" width="7" height="5" rx="1.5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/><path d="M6.5 8.5V12h11v3.5" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><path d="M10 8.5v7l6-3.5z" fill="#16a34a"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/><rect x="8.5" y="14" width="7" height="7" rx="1.5" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/><path d="M6.5 10v2h11v-2M12 12v2" fill="none" stroke="#475569" stroke-width="1.5"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="brand"><svg class="ico" aria-hidden="true"><use href="#i-sprout"/></svg><div><h1>Tưới cây thông minh · Nhóm 3</h1><p>Phân tích, mô hình hoá và mô phỏng hệ thống</p></div></div>
+  <nav aria-label="Các phần">
+    <a href="#mo-hinh" data-tab="mo-hinh"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg>Mô hình</a>
+    <a href="#luong" data-tab="luong"><svg class="ico" aria-hidden="true"><use href="#i-flow"/></svg>Luồng hoạt động</a>
+    <a href="#mo-phong" data-tab="mo-phong"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>Mô phỏng</a>
+    <a href="#hoc-code" data-tab="hoc-code"><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg>Học code</a>
+  </nav>
+</header>
+
+<main>
+  <section id="mo-hinh" class="page" hidden>
+    <div class="intro card">
+      <h2>Hệ thống gồm những gì?</h2>
+      <p class="lead">Bấm vào từng khối để xem vai trò. Bấm nút bên dưới để xem một gói dữ liệu đi qua hệ thống.</p>
+    </div>
+    <div class="card diagram-card">
+      <div class="row between">
+        <div class="btns">
+          <button id="goUp" type="button">Gói số đo đi lên</button>
+          <button id="goDown" type="button" class="alt">Lệnh bơm đi xuống</button>
+        </div>
+        <p id="caption" class="caption" role="status">Chọn một nút để chạy thử.</p>
+      </div>
+      <svg id="arch" viewBox="0 0 1100 450" role="img" aria-label="Sơ đồ hệ thống: cảm biến, Arduino Uno, ESP32, EMQX, server, Supabase và trang web"></svg>
+    </div>
+    <div id="nodeInfo" class="card nodeinfo"></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Bảng topic MQTT (tiền tố btl/tuoicay03)</h3>
+        <div class="table-box"><table class="tbl">
+          <thead><tr><th>Topic</th><th>Hướng</th><th>Nội dung</th></tr></thead>
+          <tbody id="topicRows"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3>Khung I²C giữa Uno và ESP32 (11 byte)</h3>
+        <p class="hint">Rê chuột vào từng byte để xem ý nghĩa. Ví dụ: độ ẩm 42%, ADC 610, 28,5 °C, bơm 80%.</p>
+        <div id="frame" class="frame"></div>
+        <p id="frameInfo" class="frame-info" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="luong" class="page" hidden>
+    <div class="card">
+      <h2>Luồng hoạt động</h2>
+      <div id="flowTabs" class="chips" role="tablist" aria-label="Chọn luồng"></div>
+      <p id="flowSummary" class="lead"></p>
+      <div class="row between">
+        <div class="btns">
+          <button id="fPrev" type="button" class="ghost">Bước trước</button>
+          <button id="fNext" type="button">Bước kế tiếp</button>
+          <button id="fAuto" type="button" class="alt">Tự chạy</button>
+        </div>
+        <ul class="legend"><li><i class="k solid"></i>Đường chính</li><li><i class="k dash"></i>Nhánh lỗi</li></ul>
+      </div>
+    </div>
+    <div id="seq" class="seq" aria-label="Sơ đồ các bước"></div>
+    <div id="stepInfo" class="card stepinfo" aria-live="polite"></div>
+  </section>
+
+  <section id="mo-phong" class="page" hidden></section>
+
+  <section id="hoc-code" class="page" hidden>
+    <div class="card">
+      <h2>Học code bằng hình ảnh</h2>
+      <p class="lead">Chọn một đoạn code thật của dự án. Rê chuột vào chữ để xem nghĩa, bấm vào dòng để xem dòng đó đang nằm ở bước nào của luồng.</p>
+      <div id="snipTabs" class="chips" role="tablist" aria-label="Chọn đoạn code"></div>
+    </div>
+    <div class="codegrid">
+      <aside class="card flowside" aria-label="Luồng tương ứng">
+        <h3 id="sideTitle">Luồng tương ứng</h3>
+        <p id="sideReq" class="hint"></p>
+        <ol id="sideSteps" class="sidesteps"></ol>
+      </aside>
+      <div>
+        <div class="card codecard">
+          <div class="row between"><h3 id="codeTitle"></h3><span id="codeFile" class="file"></span></div>
+          <p id="codeIntro" class="hint"></p>
+          <div id="code" class="code" role="group" aria-label="Đoạn code"></div>
+        </div>
+        <div id="explain" class="card explain" aria-live="polite"></div>
+        <div class="card soon">
+          <h3><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg>Sắp có: tự viết code từng dòng</h3>
+          <p class="hint">Bước tiếp theo là tự gõ lại từng dòng code và xem phần cứng ảo chạy ngay bên cạnh. Trang này là bước đầu: hiểu từng dòng trước khi tự viết.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Dự án bài tập lớn môn Internet of Things, nhóm 3. Cách trình bày tham khảo trang mô tả bài tập lớn của giảng viên. Nội dung mô hình hoá, code và dữ liệu là của hệ thống tưới cây của nhóm.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="sim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

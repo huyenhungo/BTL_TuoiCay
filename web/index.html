@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tưới cây thông minh | Nhóm 3</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9" stroke="#15803d" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M12 13C12 8 8.5 5.5 4 5.5c0 4.5 3 7.5 8 7.5z" fill="#22c55e"/><path d="M12 11c0-4 3-6.5 8-6.5 0 4.5-3 6.5-8 6.5z" fill="#16a34a"/></symbol>
+  <symbol id="i-drops" viewBox="0 0 24 24"><path d="M9.5 3s6 6 6 10.2a6 6 0 0 1-12 0C3.5 9 9.5 3 9.5 3z" fill="#38bdf8"/><path d="M9.5 3s6 6 6 10.2a6 6 0 0 1-3 5.2c1-1.6 1.5-3.2 1.5-5.2C14 8.5 9.5 3 9.5 3z" fill="#0ea5e9" opacity=".5"/><path d="M18 9.5s3 3 3 5.2a3 3 0 0 1-6 0c0-2.2 3-5.2 3-5.2z" fill="#0284c7"/></symbol>
+  <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M10 14.2V5a2 2 0 0 1 4 0v9.2a4.2 4.2 0 1 1-4 0z" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="17.5" r="2.2" fill="#ef4444"/><path d="M12 8v9" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round"/><path d="M17 6h3M17 9h2" stroke="#f97316" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-pump" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/><g fill="#16a34a"><path d="M12 12V5.5a6.5 6.5 0 0 1 5.6 3.2z"/><path d="M12 12V5.5a6.5 6.5 0 0 1 5.6 3.2z" transform="rotate(120 12 12)"/><path d="M12 12V5.5a6.5 6.5 0 0 1 5.6 3.2z" transform="rotate(240 12 12)"/></g><circle cx="12" cy="12" r="1.7" fill="#fff"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4" stroke="#a16207" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M12 3a6 6 0 0 0-3.5 10.900c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="#fde047" stroke="#eab308" stroke-width="1.4"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><g stroke="#475569" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></g><circle cx="9" cy="7" r="2.5" fill="#3b82f6"/><circle cx="16" cy="12" r="2.5" fill="#f59e0b"/><circle cx="8" cy="17" r="2.5" fill="#22c55e"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><g fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round"><path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.8 12.5a9.5 9.5 0 0 1 12.4 0"/><path d="M9 16a5 5 0 0 1 6 0"/></g><circle cx="12" cy="19" r="1.7" fill="#2563eb"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="#8b5cf6"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0z" fill="#8b5cf6"/><circle cx="17" cy="9" r="2.8" fill="#c4b5fd"/><path d="M16 14.2a5.5 5.5 0 0 1 5.5 5.8H17.5a8 8 0 0 0-1.5-4.2z" fill="#c4b5fd"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><g stroke="#0d9488" stroke-width="1.6" stroke-linecap="round"><path d="M9 2.5v3M15 2.5v3M9 18.5v3M15 18.5v3M2.5 9h3M2.5 15h3M18.5 9h3M18.5 15h3"/></g><rect x="5.5" y="5.5" width="13" height="13" rx="2.5" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" rx="1" fill="#14b8a6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5 4.5 5.5v6c0 4.5 3 8.2 7.5 10 4.5-1.8 7.5-5.5 7.5-10v-6z" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="#0284c7"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3.5 3.5v17h17" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/><path d="m7 15 4-5 3.5 3L20 6.5" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+  <header>
+    <h1><svg class="ico" aria-hidden="true"><use href="#i-sprout"/></svg>Tưới cây thông minh · Nhóm 3</h1>
+    <div class="badges" aria-label="Kết nối hệ thống">
+      <span id="serverBadge" class="badge">Server · Đang kết nối</span>
+      <span id="mqttBadge" class="badge">MQTT · —</span>
+      <span id="espBadge" class="badge">ESP32 · —</span>
+      <span id="unoBadge" class="badge">Uno · —</span>
+      <span id="userBadge" class="badge"></span>
+      <button id="logout" class="ghost small" type="button">Đăng xuất</button>
+    </div>
+  </header>
+  <nav aria-label="Điều hướng">
+    <button type="button" data-page="dashboard" aria-current="page">Dashboard</button>
+    <button type="button" data-page="stats">Thống kê</button>
+    <button type="button" data-page="history">Lịch sử</button>
+    <button type="button" data-page="settings">Thiết lập</button>
+    <button type="button" data-page="admin" id="adminTab" hidden>Quản trị</button>
+    <label class="row" id="devicePicker" hidden>Thiết bị <select id="deviceSelect"></select></label>
+  </nav>
+  <main>
+    <section id="roleCard" class="card role-card">
+      <p id="roleText"></p>
+      <div id="roleLinks" class="chips"></div>
+    </section>
+
+    <section id="dashboard">
+      <div id="banner" class="banner" data-level="info">Đang chờ dữ liệu…</div>
+      <div class="grid">
+        <article class="card"><h2><svg class="ico" aria-hidden="true"><use href="#i-drops"/></svg>Độ ẩm đất</h2><div id="soilValue" class="value">—</div><p id="rawValue" class="sub">ADC · —</p></article>
+        <article class="card"><h2><svg class="ico" aria-hidden="true"><use href="#i-thermo"/></svg>Nhiệt độ</h2><div id="tempValue" class="value">—</div><p id="tempAlert" class="sub alert"></p></article>
+        <article class="card"><h2><svg class="ico" aria-hidden="true"><use href="#i-pump"/></svg>Bơm 12 V</h2><div id="pumpValue" class="value">—</div><p id="pumpNotice" class="sub">Công suất thực do Uno báo về</p></article>
+      </div>
+      <article class="card">
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg>Ý nghĩa đèn báo độ ẩm</h2>
+        <ul class="legend">
+          <li><span id="lampDry" class="lamp red" aria-hidden="true"></span><span>Đèn đỏ: đất khô<small>Thấp hơn ngưỡng thấp</small></span></li>
+          <li><span id="lampNormal" class="lamp green" aria-hidden="true"></span><span>Đèn xanh: đủ ẩm<small>Nằm giữa hai ngưỡng</small></span></li>
+          <li><span id="lampWet" class="lamp yellow" aria-hidden="true"></span><span>Đèn vàng: quá ẩm<small>Cao hơn ngưỡng cao</small></span></li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-pump"/></svg>Điều khiển bơm thủ công</h2>
+        <p id="pumpHint" class="lead">Nhập công suất 1 đến 100% rồi bấm Chạy bơm. Chỉ dùng ở chế độ Thủ công.</p>
+        <form id="pumpForm" class="form-row">
+          <label class="field narrow">Công suất PWM (%)<input id="power" type="number" min="1" max="100" value="80" required></label>
+          <button id="startPump" disabled>Chạy bơm</button>
+          <button id="stopPump" class="danger" type="button" disabled>Tắt bơm</button>
+        </form>
+        <p id="pumpMessage" class="sub message" role="status"></p>
+        <hr class="divider">
+        <h3>Lệnh gần nhất</h3>
+        <p id="commandLine" class="sub">Chưa có lệnh.</p>
+      </article>
+    </section>
+
+    <section id="stats" hidden>
+      <article class="card">
+        <div class="row">
+          <h2><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg>Thống kê độ ẩm đất và nhiệt độ</h2>
+          <select id="rangeSelect" aria-label="Khoảng thời gian"><option value="24h">24 giờ qua</option><option value="7d">7 ngày qua</option></select>
+        </div>
+        <div class="grid" id="summary"></div>
+        <p id="statsMessage" class="sub message" role="status"></p>
+      </article>
+      <article class="card"><h2><svg class="ico" aria-hidden="true"><use href="#i-drops"/></svg>Độ ẩm đất (%)</h2><canvas id="soilChart" role="img" aria-label="Biểu đồ độ ẩm đất thấp nhất, trung bình, cao nhất"></canvas></article>
+      <article class="card"><h2><svg class="ico" aria-hidden="true"><use href="#i-thermo"/></svg>Nhiệt độ (°C)</h2><canvas id="tempChart" role="img" aria-label="Biểu đồ nhiệt độ thấp nhất, trung bình, cao nhất"></canvas></article>
+      <article class="card">
+        <h2>Bảng thống kê</h2>
+        <div class="table-box"><table><thead><tr><th>Mốc</th><th>Ẩm thấp</th><th>Ẩm TB</th><th>Ẩm cao</th><th>Nhiệt thấp</th><th>Nhiệt TB</th><th>Nhiệt cao</th><th>Số mẫu</th></tr></thead><tbody id="statRows"></tbody></table></div>
+      </article>
+      <article class="card">
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-pump"/></svg>Lượng bơm theo ngày</h2>
+        <div class="table-box"><table><thead><tr><th>Ngày</th><th>Số lần bơm</th><th>Tổng thời gian bơm (giây)</th></tr></thead><tbody id="pumpRows"></tbody></table></div>
+      </article>
+    </section>
+
+    <section id="history" hidden>
+      <article class="card">
+        <div class="row"><h2><svg class="ico" aria-hidden="true"><use href="#i-drops"/></svg>Độ ẩm đất gần đây</h2><button id="refreshHistory" class="ghost small" type="button">Làm mới</button></div>
+        <canvas id="recentChart" role="img" aria-label="Độ ẩm đất của các mẫu gần đây"></canvas>
+        <p id="historyMessage" class="sub message" role="status"></p>
+      </article>
+      <article class="card">
+        <h2>Số đo gần đây</h2>
+        <div class="table-box"><table><thead><tr><th>Thời gian</th><th>Độ ẩm</th><th>ADC</th><th>Nhiệt độ</th><th>PWM</th></tr></thead><tbody id="sensorRows"></tbody></table></div>
+      </article>
+      <article class="card">
+        <h2>Lệnh bơm</h2>
+        <div class="table-box"><table><thead><tr><th>Thời gian</th><th>PWM</th><th>Nguồn</th><th>Người gửi</th><th>Kết quả</th></tr></thead><tbody id="commandRows"></tbody></table></div>
+      </article>
+    </section>
+
+    <section id="settings" hidden>
+      <article class="card">
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg>Thiết lập tưới</h2>
+        <p class="lead">Lưu trên server và áp dụng ngay cho thiết bị.</p>
+        <form id="settingsForm">
+          <div class="form-grid">
+            <label class="field wide">Chế độ tưới
+              <select name="mode"><option value="MANUAL">Thủ công: bạn tự bật/tắt bơm</option><option value="AUTO">Tự động: server tự bơm theo ngưỡng</option></select>
+              <span class="hint">Đổi chế độ sẽ dừng bơm đang chạy và nghỉ 60 giây.</span></label>
+            <label class="field">Ngưỡng thấp (%)
+              <input name="soilLow" type="number" min="0" max="99" required>
+              <span class="hint">Dưới mức này là đất khô: bật bơm, đèn đỏ sáng.</span></label>
+            <label class="field">Ngưỡng cao (%)
+              <input name="soilHigh" type="number" min="1" max="100" required>
+              <span class="hint">Trên mức này là quá ẩm: tắt bơm, đèn vàng sáng.</span></label>
+            <label class="field">Công suất bơm tự động (%)
+              <input name="autoPower" type="number" min="1" max="100" required>
+              <span class="hint">Công suất bơm (1 đến 100%) khi tự động tưới.</span></label>
+            <label class="field">Cảnh báo nhiệt độ (°C)
+              <input name="tempMax" type="number" min="0" max="80" required>
+              <span class="hint">Chỉ hiện cảnh báo, không tự tắt bơm.</span></label>
+          </div>
+          <div class="actions"><button id="saveSettings" disabled>Lưu thiết lập</button><span id="settingsMessage" class="sub message" role="status"></span></div>
+        </form>
+      </article>
+    </section>
+
+    <section id="admin" hidden>
+      <article class="card">
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-wifi"/></svg>Đổi Wi-Fi cho thiết bị</h2>
+        <p class="lead">Thiết bị phải đang online. Mạng mới lỗi thì tự quay về mạng cũ. Mật khẩu không được lưu.</p>
+        <form id="wifiForm" class="form-row">
+          <label class="field">Tên Wi-Fi (SSID)<input name="ssid" maxlength="32" required autocomplete="off"></label>
+          <label class="field">Mật khẩu Wi-Fi<input name="pass" type="password" maxlength="63" autocomplete="new-password"></label>
+          <button id="wifiSubmit">Gửi cấu hình Wi-Fi</button>
+        </form>
+        <p id="wifiMessage" class="sub message" role="status"></p>
+        <p id="wifiCurrent" class="sub"></p>
+        <h3>Lịch sử đổi Wi-Fi</h3>
+        <div class="table-box"><table><thead><tr><th>Thời gian</th><th>SSID</th><th>Người gửi</th><th>Kết quả</th></tr></thead><tbody id="wifiRows"></tbody></table></div>
+      </article>
+      <article class="card">
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg>Tài khoản</h2>
+        <p class="lead"><strong>user</strong> chỉ được xem. <strong>admin</strong> được điều khiển và thay đổi mọi thứ.</p>
+        <form id="userForm" class="form-row">
+          <label class="field">Tên đăng nhập<input name="username" required pattern="[a-z0-9_.\-]{3,32}" autocomplete="off" placeholder="chữ thường, số, . _ -"></label>
+          <label class="field">Mật khẩu (từ 8 ký tự)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+          <label class="field narrow">Vai trò<select name="role"><option value="user">user (chỉ xem)</option><option value="admin">admin</option></select></label>
+          <button>Tạo tài khoản</button>
+        </form>
+        <p id="userMessage" class="sub message" role="status"></p>
+        <h3>Danh sách tài khoản</h3>
+        <div class="table-box"><table><thead><tr><th>Tên</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="userRows"></tbody></table></div>
+      </article>
+      <article class="card">
+        <h2><svg class="ico" aria-hidden="true"><use href="#i-chip"/></svg>Khai báo thiết bị mới</h2>
+        <p class="lead">Dùng khi có thêm bộ ESP32. Điền mã thiết bị vào DEVICE_ID trong firmware.</p>
+        <form id="deviceForm" class="form-row">
+          <label class="field">Mã thiết bị<input name="deviceId" required pattern="[a-z0-9\-]{1,20}" placeholder="tuoicay04" autocomplete="off"></label>
+          <label class="field">Tên hiển thị<input name="name" required maxlength="60" autocomplete="off" placeholder="Vườn nhóm 4"></label>
+          <button>Thêm thiết bị</button>
+        </form>
+        <p id="deviceMessage" class="sub message" role="status"></p>
+        <pre id="deviceTopics"></pre>
+      </article>
+    </section>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

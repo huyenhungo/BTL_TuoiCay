@@ -1,0 +1,21 @@
+{
+  "name": "btl-tuoicay",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node --env-file=.env server/index.js",
+    "create-admin": "node --env-file=.env server/create-admin.js",
+    "delete-user": "node --env-file=.env server/delete-user.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "mqtt": "5.17.0",
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17",
+    "aedes": "^0.51.3"
+  }
+}
