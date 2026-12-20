@@ -16,9 +16,7 @@
 
   function initSim(root) {
     root.innerHTML = `
-    <div class="card"><h2>Mô phỏng: phần cứng ảo chạy cùng dữ liệu</h2>
-      <p class="lead">Mọi thứ chạy ngay trên trang này, không cần phần cứng thật. Kéo thanh trượt, bấm nút tình huống rồi nhìn gói tin chạy, nhật ký MQTT và các dòng được ghi vào database.</p></div>
-    <div class="card"><div class="row between"><h3 style="margin:0">Đường đi của dữ liệu</h3>
+    <div class="card"><div class="row between"><h3 style="margin:0">Đường đi của dữ liệu (chấm màu là một tin nhắn đang chạy)</h3>
           <div class="btns"><button id="sRun" type="button">Tạm dừng</button>
           <button class="chip on" data-sp="1" type="button">×1</button><button class="chip" data-sp="5" type="button">×5</button><button class="chip" data-sp="10" type="button">×10</button>
           <button id="sReset" type="button" class="ghost">Làm lại</button></div></div>
@@ -75,7 +73,7 @@
         broker: { up: true, esp: 'offline' },
         srv: { mode: 'MANUAL', low: 30, high: 60, autoPower: 80, manualPower: 0, last: null, lastSeen: -99, cmd: null, sent: null, lastSendAt: -99, soakUntil: 0, runStart: null, target: 0, led: 0, nextRecord: 0, lastRecPwm: -1, wifi: null, brokerOk: true, lastSec: -1 },
         db: { readings: [], cmds: [], wifi: [] },
-        role: 'admin', logs: [], sensorHist: [], msg: ['', ''], scen: '',
+        role: 'admin', flags: {}, logs: [], sensorHist: [], msg: ['', ''], scen: '',
       };
     }
     function reset() { S = fresh(); evq = []; packets = []; $('#sLog').innerHTML = ''; setMsg('Chưa có lệnh nào.', ''); $('#sScen').textContent = 'Chọn một tình huống để xem hệ thống phản ứng.'; syncControls(); dirty = true; }
@@ -127,6 +125,7 @@
     function brokerStatus(v) { S.broker.esp = v; dirty = true; }
     function espConnect() {
       const e = S.esp; e.mqtt = true; e.lwtToken++;
+      if (S.flags.lostWifi) S.flags.recovered = true; if (S.flags.brokerDown) S.flags.brokerBack = true;
       log('ok', 'ESP32: đã nối MQTT (TLS 8883), subscribe pump/set và wifi/set');
       brokerStatus('online'); log('up', '↑ btl/tuoicay03/status online (retained)');
     }
@@ -139,8 +138,8 @@
       const e = S.esp, T = S.T;
       // Wi-Fi mất
       if (!e.wifi && !e.joining) {
-        if (e.lostAt === null) { e.lostAt = T; unoCmd(0, 0); espConnectionLost(); log('er', 'ESP32: mất Wi-Fi, tắt bơm, tự nối lại'); }
-        if (!e.ap && T - e.lostAt >= C.AP_AFTER) { e.ap = true; e.apUntil = T + C.AP_FOR; log('ok', 'ESP32: mở Wi-Fi "TuoiCay-ESP32" để cấu hình tại chỗ (5 phút)'); }
+        if (e.lostAt === null) { S.flags.lostWifi = true; e.lostAt = T; unoCmd(0, 0); espConnectionLost(); log('er', 'ESP32: mất Wi-Fi, tắt bơm, tự nối lại'); }
+        if (!e.ap && T - e.lostAt >= C.AP_AFTER) { e.ap = true; S.flags.apSeen = true; e.apUntil = T + C.AP_FOR; log('ok', 'ESP32: mở Wi-Fi "TuoiCay-ESP32" để cấu hình tại chỗ (5 phút)'); }
         if (e.ap && T >= e.apUntil) { e.ap = false; e.lostAt = T; log('', 'ESP32: hết 5 phút, thử lại mạng cũ'); }
         return;
       }
@@ -204,7 +203,7 @@
       if (topic.endsWith('/sensor')) {
         const ok = (d.soil === null || (d.soil >= 0 && d.soil <= 100)) && typeof d.uno === 'boolean';
         if (!ok) { log('er', 'Server: bản tin sensor sai, bỏ'); return; }
-        v.last = d; v.lastSeen = S.T; packet(5, 1, '#f59e0b');
+        v.last = d; v.lastSeen = S.T; packet(5, 1, '#f59e0b'); if (d.soil === null) S.flags.nullSeen = true;
         if (d.soil !== null) S.sensorHist.push({ t: S.T, soil: d.soil });
         if (S.sensorHist.length > 400) S.sensorHist.shift();
         if (S.T >= v.nextRecord || d.pwm !== v.lastRecPwm) { v.nextRecord = S.T + C.RECORD; v.lastRecPwm = d.pwm;
@@ -228,7 +227,7 @@
       const v = S.srv, r = v.last, now = S.T; if (!r) return { pwm: 0, led: 0 };
       const rd = ready();
       const led = !rd ? 0 : r.soil < v.low ? 1 : r.soil > v.high ? 3 : 2;
-      if (!rd || r.limited || (v.runStart !== null && now - v.runStart >= C.MAX_RUN)) { if (v.runStart !== null || v.target > 0) stop(true); }
+      if (!rd || r.limited || (v.runStart !== null && now - v.runStart >= C.MAX_RUN)) { if (v.runStart !== null && now - v.runStart >= C.MAX_RUN) S.flags.maxRun = true; if (v.runStart !== null || v.target > 0) stop(true); }
       const power = v.mode === 'AUTO' ? (led === 1 ? v.autoPower : 0) : v.manualPower;
       if (power === 0 && v.runStart !== null) stop(v.mode === 'AUTO');
       if (rd && !r.limited && now >= v.soakUntil && power > 0) { if (v.runStart === null) v.runStart = now; v.target = power; }
@@ -329,7 +328,7 @@
       drawPackets(); drawGarden();
       // bảng web
       const online = devFresh() && S.broker.esp === 'online';
-      $('#sBadges').innerHTML = `<span class="badge ${S.srv.brokerOk && S.broker.up ? 'ok' : 'bad'}"><i></i>Server nối MQTT</span><span class="badge ${online ? 'ok' : 'bad'}"><i></i>ESP32 ${online ? 'online' : 'offline'}</span><span class="badge ${online && v.last && v.last.uno ? 'ok' : 'bad'}"><i></i>Uno ${online && v.last && v.last.uno ? 'ổn' : 'không rõ'}</span>`;
+      $('#sBadges').innerHTML = `<span class="badge ${S.srv.brokerOk && S.broker.up ? 'ok' : 'bad'}"><i></i>Server nối được EMQX</span><span class="badge ${online ? 'ok' : 'bad'}"><i></i>ESP32 ${online ? 'online' : 'offline'}</span><span class="badge ${online && v.last && v.last.uno ? 'ok' : 'bad'}"><i></i>Uno ${online && v.last && v.last.uno ? 'ổn' : 'không rõ'}</span>`;
       const l = v.last;
       $('#dSoil').textContent = l ? (l.soil === null ? 'lỗi' : l.soil + '%') + (online ? '' : ' (cũ)') : '-';
       $('#dTemp').textContent = l ? l.temp + ' °C' : '-';
@@ -380,7 +379,7 @@
     }
 
     // ---------- thao tác ----------
-    function requireAdmin() { if (S.role !== 'admin') { setMsg('403: user chỉ được xem, không được thay đổi.', 'bad'); return false; } return true; }
+    function requireAdmin() { if (S.role !== 'admin') { S.flags.forbidden = true; setMsg('Bị từ chối (lỗi 403): tài khoản user chỉ được xem, không được thay đổi.', 'bad'); return false; } return true; }
     function setMode(m) {
       if (!requireAdmin()) return; const v = S.srv; if (v.mode === m) return;
       if (v.runStart !== null || v.target > 0) { stop(true); log('', 'Server: đổi chế độ khi bơm đang chạy, tắt bơm và nghỉ 60 s'); }
@@ -404,12 +403,12 @@
       srvSend('btl/tuoicay03/wifi/set', { cmdId, ssid, pass: '********' });
     }
     const SCEN = {
-      wifiOff: ['Mất Wi-Fi: ESP32 tắt bơm. Sau 22 s EMQX báo offline. Sau 60 s ESP32 mở Wi-Fi "TuoiCay-ESP32" (R3, R8).', () => { S.esp.wifi = false; }],
-      wifiOn: ['Wi-Fi trở lại: ESP32 tự nối lại MQTT trong vài giây, web tự về online (R9).', () => { S.esp.wifi = true; }],
-      noAck: ['', () => { S.esp.noAck = !S.esp.noAck; $('#bNoAck').textContent = 'ESP32 không trả lời lệnh: ' + (S.esp.noAck ? 'bật' : 'tắt'); $('#sScen').textContent = S.esp.noAck ? 'Bật: bây giờ hãy bấm "Chạy bơm". Sau 5 giây web báo "Quá 5 giây không có phản hồi" (R4).' : 'Đã tắt: ESP32 trả lời lệnh bình thường.'; }],
-      brokerOff: ['EMQX dừng 20 s: cả ESP32 và server mất MQTT, rồi tự nối lại khi broker trở lại (R9).', () => { S.broker.up = false; sched(20, () => { S.broker.up = true; log('ok', 'EMQX hoạt động lại'); }); }],
-      wifiGood: ['Đổi Wi-Fi đúng: ESP32 vào mạng mới sau vài giây rồi báo ok (R7).', () => wifiChange(true)],
-      wifiBad: ['Đổi Wi-Fi sai: ESP32 thử 20 s, thất bại, quay về mạng cũ và báo failed (R7).', () => wifiChange(false)],
+      wifiOff: ['Mất Wi-Fi: ESP32 tắt bơm ngay. Sau khoảng 22 giây bưu điện báo thiết bị offline. Sau 60 giây ESP32 tự phát Wi-Fi riêng "TuoiCay-ESP32".', () => { S.esp.wifi = false; }],
+      wifiOn: ['Wi-Fi trở lại: ESP32 tự nối lại trong vài giây, web tự về trạng thái online.', () => { S.esp.wifi = true; }],
+      noAck: ['', () => { S.esp.noAck = !S.esp.noAck; $('#bNoAck').textContent = 'ESP32 không trả lời lệnh: ' + (S.esp.noAck ? 'bật' : 'tắt'); $('#sScen').textContent = S.esp.noAck ? 'Đã bật: bây giờ hãy bấm "Chạy bơm". Sau 5 giây web sẽ báo lỗi vì không ai trả lời.' : 'Đã tắt: ESP32 trả lời lệnh bình thường.'; }],
+      brokerOff: ['EMQX (bưu điện) đóng cửa 20 giây: ESP32 và server đều mất kết nối, rồi tự nối lại khi bưu điện mở cửa.', () => { S.flags.brokerDown = true; S.broker.up = false; sched(20, () => { S.broker.up = true; log('ok', 'EMQX hoạt động lại'); }); }],
+      wifiGood: ['Đổi Wi-Fi đúng: ESP32 vào mạng mới sau vài giây rồi báo thành công.', () => wifiChange(true)],
+      wifiBad: ['Đổi Wi-Fi sai: ESP32 thử 20 giây, thất bại, tự quay về mạng cũ và báo thất bại.', () => wifiChange(false)],
     };
     function syncControls() {
       $('#sSoil').value = Math.round(S.phys.soil); $('#oSoil').textContent = Math.round(S.phys.soil) + '%';
@@ -420,8 +419,8 @@
     buildFlow(); reset();
     $('#sSoil').addEventListener('input', (ev) => { S.phys.soil = +ev.target.value; $('#oSoil').textContent = ev.target.value + '%'; });
     $('#sTemp').addEventListener('input', (ev) => { S.phys.temp = +ev.target.value; $('#oTemp').textContent = (+ev.target.value).toFixed(1) + ' °C'; });
-    $('#sUnplug').addEventListener('change', (ev) => { S.phys.sensorOk = !ev.target.checked; if (ev.target.checked) $('#sScen').textContent = 'Cảm biến lỗi: Uno báo độ ẩm không hợp lệ, ESP32 gửi soil = null và tắt bơm, không có số liệu giả (R1).'; });
-    $('#sRole').addEventListener('change', (ev) => { S.role = ev.target.value; setMsg(S.role === 'user' ? 'Đang xem với vai trò user: các nút thay đổi bị khoá (R10).' : 'Đang xem với vai trò admin.', ''); });
+    $('#sUnplug').addEventListener('change', (ev) => { S.phys.sensorOk = !ev.target.checked; if (ev.target.checked) $('#sScen').textContent = 'Cảm biến lỗi: ESP32 gửi độ ẩm là null (không đo được) và tắt bơm. Hệ thống không bịa ra số giả.'; });
+    $('#sRole').addEventListener('change', (ev) => { S.role = ev.target.value; setMsg(S.role === 'user' ? 'Đang xem với vai trò user: các nút thay đổi bị khoá, user chỉ được xem.' : 'Đang xem với vai trò admin.', ''); });
     $('#sPower').addEventListener('input', (ev) => { $('#oPower').textContent = ev.target.value + '%'; });
     ['Low', 'High', 'AP'].forEach((k) => $('#s' + k).addEventListener('input', (ev) => {
       $('#o' + k).textContent = ev.target.value + '%'; const v = S.srv;
@@ -439,7 +438,7 @@
     let acc = 0;
     function frame(now) {
       const el = Math.min(0.25, (now - last) / 1000); last = now;
-      if (!root.hidden) {
+      if (!root.closest('[hidden]')) {
         if (running) { acc += el * speed; while (acc >= 0.1) { step(); acc -= 0.1; syncSliders(); } }
         render();
       }

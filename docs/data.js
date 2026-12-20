@@ -41,11 +41,11 @@ const NODES = {
 
 /* Mỗi bước: f = khối gửi, t = khối nhận (trùng nhau là việc tự xử lý), alt = nhánh lỗi. */
 const FLOWS = [
-  { id: 'do', title: 'Đo và gửi số đo', req: 'R1 R2 R3 R5',
+  { id: 'do', title: 'Đo và gửi số đo',
     summary: 'Cứ 2 giây, một số đo đi từ cảm biến lên trang web, không cần tải lại trang.',
     steps: [
       { f: 'uno', t: 'uno', text: 'Đọc cảm biến, bỏ giá trị lỗi', time: 'mỗi 2 s',
-        detail: 'Uno đọc độ ẩm đất ở A0 và nhiệt độ DHT11. Nếu giá trị ADC ≤ 3 hoặc ≥ 1020 thì cảm biến coi như rút dây: độ ẩm được đánh dấu "không có", không bao giờ để số lỗi lọt thành số liệu thật (R1).' },
+        detail: 'Uno đọc độ ẩm đất ở A0 và nhiệt độ DHT11. Nếu giá trị ADC ≤ 3 hoặc ≥ 1020 thì cảm biến coi như rút dây: độ ẩm được đánh dấu "không có", không bao giờ để số lỗi lọt thành số liệu thật.' },
       { f: 'esp', t: 'uno', text: 'Xin khung 11 byte qua I²C', time: 'mỗi 2 s',
         detail: 'ESP32 gọi Wire.requestFrom(7, 11) để xin dữ liệu của Uno.', payload: 'Khung: A1 | soil | raw (2 byte) | temp (2 byte) | pwm | led | limited | seq | checksum' },
       { f: 'uno', t: 'esp', text: 'Trả khung nhị phân có checksum', detail: 'Uno trả đúng 11 byte. ESP32 kiểm tra byte đầu là 0xA1 và checksum (XOR) khớp, sai thì bỏ cả khung. Nếu số thứ tự không đổi trong 6 giây thì coi như Uno đã mất.' },
@@ -55,9 +55,9 @@ const FLOWS = [
       { f: 'mqtt', t: 'srv', text: 'Chuyển tiếp cho server', detail: 'Server đã đăng ký (subscribe) topic btl/+/sensor nên nhận được ngay.' },
       { f: 'srv', t: 'srv', text: 'Kiểm tra JSON, cập nhật trạng thái', detail: 'parseSensor kiểm tra từng trường (độ ẩm 0–100, ADC 0–1023…). Bản tin sai bị bỏ. Nếu 7 giây không có số đo mới, server coi thiết bị là offline.' },
       { f: 'srv', t: 'db', text: 'Lưu số đo kèm mã thiết bị và thời gian', time: '30 s hoặc khi PWM đổi', detail: 'INSERT vào bảng readings (device_id, soil, raw, temp, pwm, recorded_at). Lưu thưa hơn (30 giây) để tiết kiệm dung lượng, nhưng ghi ngay khi công suất bơm thay đổi.' },
-      { f: 'srv', t: 'web', text: 'Đẩy lên trang bằng SSE', time: '≤ 2 s', topic: 'GET /api/events', detail: 'Server đẩy ngay trạng thái mới tới mọi trình duyệt đang mở. Trang tự cập nhật, không cần tải lại (R2).' },
+      { f: 'srv', t: 'web', text: 'Đẩy lên trang bằng SSE', time: '≤ 2 s', topic: 'GET /api/events', detail: 'Server đẩy ngay trạng thái mới tới mọi trình duyệt đang mở. Trang tự cập nhật, không cần tải lại.' },
     ] },
-  { id: 'bom', title: 'Bơm thủ công có phản hồi', req: 'R4 R10',
+  { id: 'bom', title: 'Bơm thủ công có phản hồi',
     summary: 'Admin bấm chạy bơm. Lệnh có mã cmdId, và thiết bị phải báo lại trong 5 giây.',
     steps: [
       { f: 'web', t: 'srv', text: 'PUT /api/pump {"power":80}', detail: 'Trình duyệt gửi kèm cookie phiên đăng nhập.', topic: 'PUT /api/pump' },
@@ -71,9 +71,9 @@ const FLOWS = [
       { f: 'mqtt', t: 'srv', text: 'Chuyển xác nhận cho server', detail: 'Server khớp theo cmdId.' },
       { f: 'srv', t: 'db', text: 'Cập nhật lệnh thành confirmed', detail: 'UPDATE pump_commands: status = confirmed, kèm thời điểm hoàn tất.' },
       { f: 'srv', t: 'web', text: 'Hiện "Thiết bị đã xác nhận"', topic: 'SSE: status', detail: 'Trang web đổi dòng lệnh gần nhất sang đã xác nhận.' },
-      { f: 'srv', t: 'srv', alt: true, text: 'Quá 5 giây: đánh dấu timeout', time: '5 s', detail: 'Hàm tick của server mỗi giây kiểm tra. Lệnh pending quá 5 giây chuyển thành timeout, web báo lỗi "Quá 5 giây không có phản hồi từ thiết bị" (R4).' },
+      { f: 'srv', t: 'srv', alt: true, text: 'Quá 5 giây: đánh dấu timeout', time: '5 s', detail: 'Hàm tick của server mỗi giây kiểm tra. Lệnh pending quá 5 giây chuyển thành timeout, web báo lỗi "Quá 5 giây không có phản hồi từ thiết bị".' },
     ] },
-  { id: 'auto', title: 'Chế độ tự động', req: 'R4',
+  { id: 'auto', title: 'Chế độ tự động',
     summary: 'Server so độ ẩm với hai ngưỡng rồi tự ra lệnh bơm, ESP32 chỉ làm theo.',
     steps: [
       { f: 'srv', t: 'srv', text: 'So độ ẩm với ngưỡng thấp, ngưỡng cao', detail: 'Thấp hơn ngưỡng thấp: đèn đỏ và bật bơm theo công suất tự động. Giữa hai ngưỡng: đèn xanh, tắt bơm. Cao hơn ngưỡng cao: đèn vàng, tắt bơm.' },
@@ -84,7 +84,7 @@ const FLOWS = [
       { f: 'uno', t: 'uno', text: 'Uno tự bảo vệ', time: '8 s / 60 s', detail: 'Nếu 8 giây không có lệnh mới (server hoặc mạng chết), Uno tự tắt bơm. Bơm chạy liên tục quá 60 giây cũng bị Uno cắt.' },
       { f: 'esp', t: 'srv', text: 'Xác nhận pump/state (qua EMQX)', topic: 'btl/tuoicay03/pump/state', detail: 'Server đối chiếu cmdId và ghi kết quả vào pump_commands.' },
     ] },
-  { id: 'wifi', title: 'Đổi Wi-Fi từ web', req: 'R7',
+  { id: 'wifi', title: 'Đổi Wi-Fi từ web',
     summary: 'Admin đổi mạng cho thiết bị. Mạng mới lỗi thì thiết bị tự quay về mạng cũ.',
     steps: [
       { f: 'web', t: 'srv', text: 'POST /api/devices/tuoicay03/wifi', payload: '{"ssid":"WifiMoi","pass":"********"}', detail: 'Chỉ admin. Tên mạng 1–32 ký tự, mật khẩu 8–63 ký tự.' },
@@ -99,18 +99,18 @@ const FLOWS = [
       { f: 'srv', t: 'web', text: 'Hiện kết quả trên trang', detail: '"Đổi thành công" hoặc "Thất bại, đã quay về mạng cũ".' },
       { f: 'srv', t: 'srv', alt: true, text: 'Quá 90 giây không có kết quả: timeout', time: '90 s', detail: 'Hàm tick đánh dấu yêu cầu là timeout để trang không chờ mãi.' },
     ] },
-  { id: 'mat', title: 'Mất mạng và tự khôi phục', req: 'R3 R8 R9',
+  { id: 'mat', title: 'Mất mạng và tự khôi phục',
     summary: 'Mất Wi-Fi thì tắt bơm, tự nối lại, và mở Wi-Fi cấu hình tại chỗ nếu mất quá lâu.',
     steps: [
       { f: 'esp', t: 'esp', text: 'Mất Wi-Fi: tắt bơm, tự nối lại', detail: 'ESP32 gửi lệnh tắt cho Uno, và WiFi.setAutoReconnect(true) giúp tự nối lại khi mạng trở lại.' },
-      { f: 'esp', t: 'esp', text: 'Quá 60 giây: mở Wi-Fi TuoiCay-ESP32', time: '60 s → 5 phút', detail: 'ESP32 phát một mạng Wi-Fi riêng có mật khẩu. Dùng điện thoại nối vào, mở trang cấu hình để chọn Wi-Fi mới (R8).' },
+      { f: 'esp', t: 'esp', text: 'Quá 60 giây: mở Wi-Fi TuoiCay-ESP32', time: '60 s → 5 phút', detail: 'ESP32 phát một mạng Wi-Fi riêng có mật khẩu. Dùng điện thoại nối vào, mở trang cấu hình để chọn Wi-Fi mới.' },
       { f: 'esp', t: 'esp', text: 'Hết 5 phút: thử lại mạng cũ', time: '5 phút', detail: 'Không có ai cấu hình thì ESP32 đóng Wi-Fi tự phát và thử lại mạng đã lưu.' },
       { f: 'esp', t: 'mqtt', text: 'Mất broker: thử nối lại mỗi 5 giây', time: '5 s', detail: 'Có Wi-Fi nhưng mất MQTT thì cũng tự thử lại. Vì dùng TLS nên ESP32 cần đồng hồ đúng (NTP) trước khi nối.' },
       { f: 'mqtt', t: 'srv', text: 'Last Will: báo offline', topic: 'btl/tuoicay03/status', payload: 'offline (retained)', time: '≈ 22 s', detail: 'Khi ESP32 chết đột ngột, broker tự gửi tin "offline" đã dặn trước sau khoảng 22 giây (keepalive 15 s × 1,5).' },
       { f: 'srv', t: 'web', text: 'Trang hiện ESP32 offline', detail: 'Giá trị đo cuối cùng vẫn được giữ lại, ghi rõ "thấy lần cuối".' },
-      { f: 'esp', t: 'mqtt', text: 'Nối lại: PUBLISH online', topic: 'btl/tuoicay03/status', payload: 'online (retained)', detail: 'Server và trang web tự trở lại bình thường, không cần ai can thiệp (R9).' },
+      { f: 'esp', t: 'mqtt', text: 'Nối lại: PUBLISH online', topic: 'btl/tuoicay03/status', payload: 'online (retained)', detail: 'Server và trang web tự trở lại bình thường, không cần ai can thiệp.' },
     ] },
-  { id: 'dangnhap', title: 'Đăng nhập và phân quyền', req: 'R10',
+  { id: 'dangnhap', title: 'Đăng nhập và phân quyền',
     summary: 'Mật khẩu được băm, phiên đăng nhập bằng cookie, user chỉ được xem.',
     steps: [
       { f: 'web', t: 'srv', text: 'POST /api/login', payload: '{"username":"admin","password":"..."}', detail: 'Mật khẩu đi trong thân yêu cầu, không nằm trên địa chỉ.' },
@@ -121,7 +121,7 @@ const FLOWS = [
       { f: 'srv', t: 'web', text: 'Set-Cookie HttpOnly rồi vào Dashboard', detail: 'Cookie HttpOnly nên mã JavaScript trong trang không đọc được.' },
       { f: 'web', t: 'srv', text: 'Mọi yêu cầu sau kèm cookie', detail: 'GET (xem) thì admin và user đều được. PUT, POST, PATCH thay đổi chỉ admin, user nhận lỗi 403.' },
     ] },
-  { id: 'thongke', title: 'Thống kê theo thời gian', req: 'R6',
+  { id: 'thongke', title: 'Thống kê theo thời gian',
     summary: 'Tính thấp nhất, cao nhất, trung bình theo giờ hoặc ngày rồi vẽ biểu đồ.',
     steps: [
       { f: 'web', t: 'srv', text: 'GET /api/stats?range=24h hoặc 7d', detail: 'Chọn 24 giờ qua (gom theo giờ) hoặc 7 ngày qua (gom theo ngày).' },
@@ -299,7 +299,7 @@ void processAck(uint32_t now) {
     },
     notes: {
       2: { text: 'Đặt lại cờ ngay để không xử lý một yêu cầu hai lần.', step: 'wifi:5' },
-      5: { text: 'Điểm mấu chốt của R7: luôn nhớ mạng cũ TRƯỚC khi thử mạng mới.', step: 'wifi:5' },
+      5: { text: 'Điểm mấu chốt: luôn nhớ mạng cũ TRƯỚC khi thử mạng mới.', step: 'wifi:5' },
       7: { text: 'Thử mạng mới tối đa 20 giây. Có thể sai mật khẩu hoặc mạng không có Internet.', step: 'wifi:5' },
       8: { text: 'Mạng mới lỗi: quay về mạng cũ, thiết bị không bị mất kết nối vĩnh viễn.', step: 'wifi:6' },
       12: { text: 'Giữ kết quả, đợi MQTT nối lại rồi mới gửi wifi/result cho server.', step: 'wifi:7' },
@@ -350,7 +350,7 @@ void processAck(uint32_t now) {
       11: { text: 'Chế độ Auto: chỉ bơm khi đèn đỏ. Chế độ Manual: dùng công suất admin đã chọn.', step: 'auto:0' },
       12: { text: 'Công suất về 0 thì tắt bơm. Ở Auto, tắt như vậy cũng kích hoạt thời gian nghỉ.', step: 'auto:1' },
       13: { text: 'Chỉ bật bơm khi đủ điều kiện an toàn: có số đo, Uno không giới hạn, và đã hết thời gian nghỉ.', step: 'auto:1' },
-      15: { text: 'Kết quả được gửi xuống ESP32 bằng topic pump/set.', step: 'auto:2' },
+      17: { text: 'Kết quả được gửi xuống ESP32 bằng topic pump/set.', step: 'auto:2' },
     } },
   { id: 'srv-tick', title: 'Server báo lỗi sau 5 giây', lang: 'JavaScript (Node.js, rút gọn)', file: 'server/device.js',
     intro: 'Mỗi giây server kiểm tra xem còn việc nào chờ quá lâu mà thiết bị chưa trả lời.',
@@ -370,14 +370,14 @@ void processAck(uint32_t now) {
       'status': 'Trạng thái của lệnh: pending (đang chờ), confirmed, failed, timeout.',
       'pending': 'Đã gửi đi nhưng chưa nhận được trả lời.',
       createdAt: 'Thời điểm lệnh được tạo.',
-      COMMAND_TIMEOUT_MS: 'Hạn chờ lệnh bơm: 5000 ms = 5 giây (yêu cầu R4).',
+      COMMAND_TIMEOUT_MS: 'Hạn chờ lệnh bơm: 5000 ms = 5 giây.',
       resolve: 'Kết thúc lệnh với một trạng thái và lý do, đồng thời ghi vào database và báo lên web.',
       WIFI_TIMEOUT_MS: 'Hạn chờ đổi Wi-Fi: 90 giây, vì thiết bị có thể phải thử hai mạng.',
       '?.': 'Truy cập an toàn: nếu cmd chưa có thì cả biểu thức là undefined, không bị lỗi.',
       wifi: 'Yêu cầu đổi Wi-Fi gần nhất đang theo dõi.',
     },
     notes: {
-      3: { text: 'Hiệu thời gian hiện tại với lúc tạo lệnh. Từ 5000 ms trở lên là quá hạn. Đây là cách kiểm tra R4.', step: 'bom:11' },
+      3: { text: 'Hiệu thời gian hiện tại với lúc tạo lệnh. Từ 5000 ms trở lên là quá hạn.', step: 'bom:11' },
       4: { text: 'Chuyển lệnh sang timeout. Web lập tức hiện lỗi màu đỏ cho admin.', step: 'bom:11' },
       6: { text: 'Cùng cách làm cho đổi Wi-Fi, nhưng chờ lâu hơn (90 giây).', step: 'wifi:10' },
     } },
@@ -412,7 +412,7 @@ void processAck(uint32_t now) {
     notes: {
       2: { text: 'An toàn trước hết: không có kết nối thì bơm phải tắt.', step: 'mat:0' },
       3: { text: 'Chỉ ghi lại giờ mất mạng đúng một lần, không ghi đè mỗi vòng lặp.', step: 'mat:0' },
-      8: { text: 'Đủ 60 giây mà vẫn chưa có mạng: mở Wi-Fi riêng. Đây là yêu cầu R8.', step: 'mat:1' },
+      8: { text: 'Đủ 60 giây mà vẫn chưa có mạng: mở Wi-Fi riêng.', step: 'mat:1' },
       10: { text: 'Hết thời gian cấu hình (5 phút) thì hàm trả về, đặt lại bộ đếm để thử mạng cũ rồi lặp lại.', step: 'mat:2' },
     } },
 ];
